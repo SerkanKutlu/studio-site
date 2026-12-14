@@ -38,11 +38,11 @@
   var tr = (navigator.language || "").toLowerCase().indexOf("tr") === 0;
   var M = tr ? {
     yenle: "Bu skoru geçebilir misin?", ac: "Oyunda aç", play: "Google Play'den indir", ios: "App Store'dan indir",
-    yakinda: "Oyun çok yakında mağazada. Kuruluysa yukarıdaki düğmeyle aç.", bilinmeyen: "Bu bağlantı tanınmadı.",
+    yakinda: "Oyun çok yakında mağazada. Kuruluysa yukarıdaki düğmeyle aç.", masaustu: "Bu bağlantıyı telefonunda aç.", bilinmeyen: "Bu bağlantı tanınmadı.",
     stüdyo: "Stüdyo oyunları"
   } : {
     yenle: "Can you beat this score?", ac: "Open in game", play: "Get it on Google Play", ios: "Download on the App Store",
-    yakinda: "Coming soon to the stores. If you have it installed, use the button above.", bilinmeyen: "This link was not recognized.",
+    yakinda: "Coming soon to the stores. If you have it installed, use the button above.", masaustu: "Open this link on your phone.", bilinmeyen: "This link was not recognized.",
     stüdyo: "Studio games"
   };
   document.documentElement.lang = tr ? "tr" : "en";
@@ -89,7 +89,7 @@
     $("magaza").textContent = magazaUrl === playUrl ? M.play : M.ios;
     $("magaza").hidden = false;
   } else {
-    $("not").textContent = M.yakinda; $("not").hidden = false;
+    $("not").textContent = (android || ios) ? M.yakinda : M.masaustu; $("not").hidden = false;
   }
 
   // Oyun kuruluysa doğrudan aç; bir kez dene (geri dönüşte tekrar deneme).

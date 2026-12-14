@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meydan okuma</title>
+<style>
+  :root { --renk: #1d2b53; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--renk); color: #fff; }
+  main { width: 100%; max-width: 380px; padding: 32px 24px; text-align: center; }
+  img { width: 112px; height: 112px; border-radius: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  h1 { font-size: 22px; margin: 20px 0 4px; }
+  .skor { font-size: 56px; font-weight: 800; margin: 12px 0 0; letter-spacing: -1px; }
+  .alt { opacity: .75; margin: 0 0 28px; font-size: 15px; }
+  a.dugme { display: block; padding: 16px; margin: 10px 0; border-radius: 14px; font-size: 17px; font-weight: 700;
+            text-decoration: none; background: #fff; color: var(--renk); }
+  a.ikincil { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.5); }
+  .not { font-size: 14px; opacity: .7; margin-top: 20px; }
+  [hidden] { display: none !important; }
+</style>
+<script src="../oyunlar.js"></script>
+</head>
+<body>
+<main>
+  <img id="ikon" alt="" hidden>
+  <h1 id="baslik"></h1>
+  <p class="skor" id="skor" hidden></p>
+  <p class="alt" id="alt"></p>
+  <a class="dugme" id="ac" hidden></a>
+  <a class="dugme ikincil" id="magaza" hidden></a>
+  <p class="not" id="not" hidden></p>
+</main>
+<script>
+(function () {
+  var tr = (navigator.language || "").toLowerCase().indexOf("tr") === 0;
+  var M = tr ? {
+    yenle: "Bu skoru geçebilir misin?", ac: "Oyunda aç", play: "Google Play'den indir", ios: "App Store'dan indir",
+    yakinda: "Oyun çok yakında mağazada. Kuruluysa yukarıdaki düğmeyle aç.", bilinmeyen: "Bu bağlantı tanınmadı.",
+    stüdyo: "Stüdyo oyunları"
+  } : {
+    yenle: "Can you beat this score?", ac: "Open in game", play: "Get it on Google Play", ios: "Download on the App Store",
+    yakinda: "Coming soon to the stores. If you have it installed, use the button above.", bilinmeyen: "This link was not recognized.",
+    stüdyo: "Studio games"
+  };
+  document.documentElement.lang = tr ? "tr" : "en";
+
+  var q = new URLSearchParams(location.search);
+  var g = q.get("g") || "", s = q.get("s"), p = parseInt(q.get("p") || "0", 10) || 0;
+  var oyun = (window.STUDIO_OYUNLAR || {})[g];
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (!oyun || s === null || !/^-?\d+$/.test(s)) {
+    $("baslik").textContent = M.stüdyo;
+    $("alt").textContent = M.bilinmeyen;
+    return;
+  }
+
+  document.title = oyun.ad;
+  document.documentElement.style.setProperty("--renk", oyun.renk || "#1d2b53");
+  $("ikon").src = oyun.ikon; $("ikon").hidden = false;
+  $("baslik").textContent = oyun.ad;
+  $("skor").textContent = String(p); $("skor").hidden = false;
+  $("alt").textContent = M.yenle;
+
+  var sorgu = "c?g=" + encodeURIComponent(g) + "&s=" + s + "&p=" + p;
+  var ua = navigator.userAgent;
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var playUrl = "https://play.google.com/store/apps/details?id=" + oyun.android;
+  var iosUrl = oyun.ios ? "https://apps.apple.com/app/id" + oyun.ios : null;
+
+  var acUrl;
+  if (android) {
+    // Chrome: oyun kuruluysa açar, değilse fallback adresine gider (yayında değilse bu sayfaya geri döner).
+    var geri = oyun.yayinda ? playUrl : location.href.split("#")[0] + (location.search ? "&" : "?") + "kurulu=0";
+    acUrl = "intent://" + sorgu + "#Intent;scheme=" + oyun.sema + ";package=" + oyun.android +
+            ";S.browser_fallback_url=" + encodeURIComponent(geri) + ";end";
+  } else {
+    acUrl = oyun.sema + "://" + sorgu;
+  }
+
+  if (android || ios) { $("ac").href = acUrl; $("ac").textContent = M.ac; $("ac").hidden = false; }
+
+  var magazaUrl = !oyun.yayinda ? null : (ios ? iosUrl : android ? playUrl : (iosUrl || playUrl));
+  if (magazaUrl) {
+    $("magaza").href = magazaUrl;
+    $("magaza").textContent = magazaUrl === playUrl ? M.play : M.ios;
+    $("magaza").hidden = false;
+  } else {
+    $("not").textContent = M.yakinda; $("not").hidden = false;
+  }
+
+  // Oyun kuruluysa doğrudan aç; bir kez dene (geri dönüşte tekrar deneme).
+  if ((android || ios) && q.get("kurulu") !== "0") {
+    setTimeout(function () { location.href = acUrl; }, 300);
+  }
+})();
+</script>
+</body>
+</html>

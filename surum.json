@@ -1,0 +1,17 @@
+{
+  "_aciklama": "Oyunların mağaza kuralları (studio-core StoreChecks okur). paket: bundle id / paket adı. ios_id: App Store kimliği (yalnızca rakam). *_min_surum: bu sürümden eski oyunlar açılışta güncellemeye zorlanır; boş = zorlama yok.",
+  "oyunlar": [
+    {
+      "paket": "com.studio.firlatdiz",
+      "ios_id": "6847809903",
+      "ios_min_surum": "",
+      "android_min_surum": ""
+    },
+    {
+      "paket": "com.studio.teget",
+      "ios_id": "6848343005",
+      "ios_min_surum": "",
+      "android_min_surum": ""
+    }
+  ]
+}
